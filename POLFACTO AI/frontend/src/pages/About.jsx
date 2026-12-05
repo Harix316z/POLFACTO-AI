@@ -22,6 +22,7 @@ export default function About() {
       <dl className="facts">
         <dt>Researcher</dt><dd>{SITE.researcher}</dd>
         <dt>Supervisor</dt><dd>{SITE.supervisor}</dd>
+        <dt>Department</dt><dd>{SITE.department}</dd>
         <dt>Institution</dt><dd>{SITE.institution}</dd>
       </dl>
     </main>
