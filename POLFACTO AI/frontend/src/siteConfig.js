@@ -5,6 +5,7 @@ export const SITE = {
   subtitle: "A Student Toolkit for Verifying Political Information in the Age of AI",
   researcher: "Zopash Adan",
   supervisor: "Mrs. Asiya Khatoon",
+  department: "Department of Political Science",
   institution: "Government Girls Degree College Sarai Saleh, District Haripur, Khyber Pakhtunkhwa, Pakistan",
   // Optional: paste a Google Form link here (or set VITE_FEEDBACK_FORM_URL in Vercel) to offer it beside the built-in form.
   feedbackFormUrl: import.meta.env.VITE_FEEDBACK_FORM_URL || "",
