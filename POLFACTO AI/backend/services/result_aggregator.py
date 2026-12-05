@@ -25,16 +25,16 @@ def aggregate(google: dict, evidence: dict, ml: dict) -> dict:
 
     ev_item, ev_label = None, evidence.get("label") if evidence.get("status") == "ok" else None
     if ev_label in ("SUPPORTED", "REFUTED"):
-        web = evidence.get("mode") == "web_search"
-        ev_item = {"kind": "evidence", "source": "Gemini web search (AI)" if web else "Wikipedia (read by Gemini)", "label": ev_label,
+        prov = evidence.get("provider", "AI")
+        ev_item = {"kind": "evidence", "source": f"{prov} web search (AI)" if evidence.get("mode") == "web_search" else f"Web and Wikipedia evidence (read by {prov})", "label": ev_label,
                    "title": evidence.get("source_title"), "url": evidence.get("source_url"), "quote": evidence.get("quote"),
-                   "reason": evidence.get("reason"), "articles": evidence.get("articles", [])[:5] if web else []}
+                   "reason": evidence.get("reason"), "articles": evidence.get("articles", [])[:5]}
     support = n["true"] + (1 if ev_label == "SUPPORTED" else 0)
     contra = n["false"] + (1 if ev_label == "REFUTED" else 0)
     mixed = n["mixed"]
     who = []
     if n["true"] + n["false"] + mixed: who.append("fact-checkers")
-    if ev_item: who.append("web search (AI)" if evidence.get("mode") == "web_search" else "Wikipedia text")
+    if ev_item: who.append("AI-read web evidence")
     by = " and ".join(who)
 
     reasons = []
