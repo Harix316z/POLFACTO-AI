@@ -12,14 +12,20 @@ services:
         value: 3.12.7
       - key: GOOGLE_FACTCHECK_API_KEY
         sync: false          # you type this in the Render dashboard
+      - key: AI_PROVIDER
+        value: gemini
       - key: GEMINI_API_KEY
         sync: false
-      - key: GEMINI_MODEL
-        value: gemini-2.5-flash
-      - key: GEMINI_USE_SEARCH
-        value: "true"
+      - key: GEMINI_MODELS
+        value: gemini-3.5-flash-lite,gemini-3.5-flash
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: XAI_API_KEY
+        sync: false
+      - key: MAX_AI_CHECKS_PER_DAY
+        value: "200"
       - key: APP_CONTACT
-        value: https://polfacto-ai-frontend.vercel.app
+        value: https://polfacto-ai-frontend-c4qg.vercel.app
       - key: FEEDBACK_EXPORT_TOKEN
         sync: false          # any long random text; lets only you download feedback as CSV
       - key: ALLOWED_ORIGINS
