@@ -3,7 +3,7 @@ import { NavLink, Link } from "react-router-dom";
 import Logo from "./Logo.jsx";
 
 const links = [["/", "Home"], ["/about", "About"], ["/ai-and-politics", "AI & Politics"], ["/five-steps", "Five Steps"],
-  ["/sources", "Sources"], ["/practice", "Practice"], ["/toolkit", "Toolkit"], ["/feedback", "Feedback"], ["/history", "History"]];
+  ["/sources", "Sources"], ["/practice", "Practice"], ["/toolkit", "Toolkit"], ["/history", "History"], ["/feedback", "Feedback"]];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
