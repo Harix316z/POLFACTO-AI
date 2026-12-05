@@ -33,8 +33,8 @@ export default function Verify() {
         <label htmlFor="url">News article link</label>
         <input id="url" type="url" value={url} onChange={(e) => setUrl(e.target.value)} disabled={loading} placeholder="https://example.com/news/article" />
         {err && <p className="error" role="alert">{err}</p>}
-        <button className="btn primary big" disabled={loading}>{loading ? <><span className="spinner" /> Checking sources… this can take up to 30 seconds</> : "Verify"}</button>
-        <p className="privacy">Privacy: what you submit is sent to our server and to the fact-check, Wikipedia and Gemini services to be analysed. Please do not include personal details. Reports are saved against a random ID in your browser so you can see your history, and you can clear it at any time.</p>
+        <button className="btn primary big" disabled={loading}>{loading ? <><span className="spinner" /> Checking sources… this can take up to a minute</> : "Verify"}</button>
+        <p className="privacy">Privacy: what you submit is sent to our server and to the fact-check, Wikipedia, web-search and AI services to be analysed. Please do not include personal details. Reports are saved against a random ID in your browser so you can see your history, and you can clear it at any time.</p>
       </form>
       <p className="muted"><Link to="/history">Your history</Link> · <Link to="/how-it-works">How this tool works</Link></p>
     </main>
