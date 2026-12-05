@@ -1,7 +1,7 @@
 const steps = [
   ["Google Fact Check", "Searches reviews already published by fact-checking organisations. Only close matches count toward the verdict."],
   ["Writing-style model", "A local machine-learning model trained on a public dataset looks at how the text is written. It is a weak hint and never decides the verdict alone."],
-  ["Wikipedia + Gemini evidence check", "Wikipedia gives short passages about the claim. Gemini (an AI) may only compare the claim with those passages and must copy an exact quote, which our server verifies. Wrong or invented quotes are thrown away."],
+  ["AI evidence check", "The tool collects short passages from a web search and from Wikipedia. An AI (Gemini or Grok) may only compare your claim with those passages and must copy an exact quote, which our server verifies. A web source only counts if at least two different websites agree. The AI's summary is never proof, so read the articles."],
 ];
 export default function HowItWorks() {
   return (
