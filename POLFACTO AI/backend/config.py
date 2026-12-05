@@ -17,3 +17,7 @@ REQUEST_TIMEOUT = float(os.getenv("REQUEST_TIMEOUT", "20"))
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
 FEEDBACK_EXPORT_TOKEN = os.getenv("FEEDBACK_EXPORT_TOKEN", "").strip()
+# "true": Gemini searches the web with Google Search and returns articles; falls back to Wikipedia if that fails.
+GEMINI_USE_SEARCH = os.getenv("GEMINI_USE_SEARCH", "true").strip().lower() in ("1", "true", "yes")
+# Wikimedia asks every client to identify itself with a contact URL or email in the User-Agent.
+APP_CONTACT = os.getenv("APP_CONTACT", "https://polfacto-ai-frontend.vercel.app").strip()
