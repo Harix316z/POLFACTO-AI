@@ -12,6 +12,7 @@ function FactCheck({ f }) {
       {f.quote && <p className="claim">“{f.quote}”</p>}
       {f.reason && <p className="meta">{f.reason}</p>}
       {f.url && <a href={f.url} target="_blank" rel="noopener noreferrer">Read “{f.title}” on Wikipedia ↗</a>}
+      {f.articles?.length > 0 && <p className="meta">Sources: {f.articles.map((a, i) => <span key={i}>{i > 0 && ", "}<a href={a.url} target="_blank" rel="noopener noreferrer">{a.title}</a></span>)}</p>}
     </li>
   );
   return (
@@ -68,6 +69,15 @@ export default function Report({ r }) {
           <ul className="list">{r.other_fact_checks.map((f, i) => <FactCheck key={i} f={f} />)}</ul></section>
       )}
 
+
+      {r.engines.evidence_ai?.articles?.length > 0 && (
+        <section className="card">
+          <h3>Articles found by Gemini web search</h3>
+          <p className="muted">Gemini searched the web for your text. Read these articles yourself. The AI’s summary is not proof.</p>
+          <ul className="list">{r.engines.evidence_ai.articles.map((a, i) => (
+            <li className="item" key={i}><a href={a.url} target="_blank" rel="noopener noreferrer">{a.title}</a></li>))}</ul>
+        </section>
+      )}
 
       <section className="card">
         <h3>How each engine did</h3>
