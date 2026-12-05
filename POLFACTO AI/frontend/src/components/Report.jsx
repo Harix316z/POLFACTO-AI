@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { VERDICTS } from "./verdict.js";
 
-const ENGINE_NAMES = { google_factcheck: "Google Fact Check", evidence_ai: "Wikipedia + Gemini evidence check", ml: "Local writing-style model" };
+const ENGINE_NAMES = { google_factcheck: "Google Fact Check", evidence_ai: "AI evidence check", ml: "Local writing-style model" };
 const STATUS = { ok: "Worked", no_match: "No match", skipped: "Skipped", unavailable: "Unavailable", not_configured: "Not configured", not_implemented: "Not enabled yet" };
 
 function FactCheck({ f }) {
@@ -11,7 +11,7 @@ function FactCheck({ f }) {
       <p className="meta"><b>{f.source}</b> · <span className="chip">{f.label === "SUPPORTED" ? "Supports the claim" : "Contradicts the claim"}</span></p>
       {f.quote && <p className="claim">“{f.quote}”</p>}
       {f.reason && <p className="meta">{f.reason}</p>}
-      {f.url && <a href={f.url} target="_blank" rel="noopener noreferrer">Read “{f.title}” on Wikipedia ↗</a>}
+      {f.url && <a href={f.url} target="_blank" rel="noopener noreferrer">Open source: “{f.title}” ↗</a>}
       {f.articles?.length > 0 && <p className="meta">Sources: {f.articles.map((a, i) => <span key={i}>{i > 0 && ", "}<a href={a.url} target="_blank" rel="noopener noreferrer">{a.title}</a></span>)}</p>}
     </li>
   );
@@ -72,8 +72,8 @@ export default function Report({ r }) {
 
       {r.engines.evidence_ai?.articles?.length > 0 && (
         <section className="card">
-          <h3>Articles found by Gemini web search</h3>
-          <p className="muted">Gemini searched the web for your text. Read these articles yourself. The AI’s summary is not proof.</p>
+          <h3>Articles found by web search</h3>
+          <p className="muted">These articles were found by searching the web for your text. Read them yourself. The AI’s summary is not proof.</p>
           <ul className="list">{r.engines.evidence_ai.articles.map((a, i) => (
             <li className="item" key={i}><a href={a.url} target="_blank" rel="noopener noreferrer">{a.title}</a></li>))}</ul>
         </section>
