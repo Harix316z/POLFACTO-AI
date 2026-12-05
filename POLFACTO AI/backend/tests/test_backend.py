@@ -39,7 +39,7 @@ def test_quote_must_exist_in_evidence():
     assert evidence_ai._validate(dict(good, evidence_id=9), EV)["label"] == "NOT_ENOUGH_INFO"
 
 def test_evidence_engine_flow(monkeypatch):
-    monkeypatch.setattr(config, "GEMINI_API_KEY", "x")
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "x"); monkeypatch.setattr(config, "GEMINI_USE_SEARCH", False)
     async def wiki(c, q): return EV
     async def gem(c, claim, ev): return {"label": "SUPPORTED", "evidence_id": 1, "quote": "Islamabad is the capital city of Pakistan", "reason": "ok"}
     monkeypatch.setattr(evidence_ai, "_wiki_search", wiki); monkeypatch.setattr(evidence_ai, "_ask_gemini", gem)
@@ -73,3 +73,50 @@ def test_feedback_is_anonymous_and_validated(monkeypatch):
         assert c.get("/api/feedback/export?token=wrong").status_code == 404
         r = c.get("/api/feedback/export?token=secret-token")
         assert r.status_code == 200 and "Clear steps." in r.text and "text/csv" in r.headers["content-type"]
+
+
+SRC2 = [{"title": "dawn.com", "url": "https://x/1"}, {"title": "reuters.com", "url": "https://x/2"}]
+
+def test_search_needs_two_different_websites():
+    ok = evidence_ai._validate_search({"label": "SUPPORTED", "reason": "r"}, SRC2)
+    assert ok["label"] == "SUPPORTED" and ok["articles"] == SRC2
+    one = evidence_ai._validate_search({"label": "SUPPORTED", "reason": "r"}, SRC2[:1])
+    assert one["label"] == "NOT_ENOUGH_INFO"
+    same = evidence_ai._validate_search({"label": "REFUTED", "reason": "r"}, [SRC2[0], dict(SRC2[0], url="https://x/9")])
+    assert same["label"] == "NOT_ENOUGH_INFO"
+
+def test_parse_json_tolerates_extra_text():
+    assert evidence_ai._parse_json('Here you go:\n```json\n{"label": "SUPPORTED", "reason": "x"}\n```')["label"] == "SUPPORTED"
+
+def test_search_mode_returns_articles(monkeypatch):
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "x"); monkeypatch.setattr(config, "GEMINI_USE_SEARCH", True)
+    async def srch(c, claim): return {"label": "SUPPORTED", "reason": "Two outlets report it."}, SRC2
+    monkeypatch.setattr(evidence_ai, "_ask_gemini_search", srch); evidence_ai._cache.clear()
+    r = asyncio.run(evidence_ai.run("A claim that is long enough to search"))
+    assert r["status"] == "ok" and r["label"] == "SUPPORTED" and r["mode"] == "web_search" and len(r["articles"]) == 2
+    agg = aggregate({"results": []}, r, {})
+    assert agg["verdict"] == "AUTHENTIC" and agg["supporting"][0]["source"].startswith("Gemini web search")
+
+def test_search_failure_falls_back_to_wikipedia(monkeypatch):
+    import httpx
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "x"); monkeypatch.setattr(config, "GEMINI_USE_SEARCH", True)
+    async def srch(c, claim):
+        req = httpx.Request("POST", "https://generativelanguage.googleapis.com/x")
+        raise httpx.HTTPStatusError("429", request=req, response=httpx.Response(429, request=req))
+    async def wiki(c, q): return EV
+    async def gem(c, claim, ev): return {"label": "SUPPORTED", "evidence_id": 1, "quote": "Islamabad is the capital city of Pakistan", "reason": "ok"}
+    monkeypatch.setattr(evidence_ai, "_ask_gemini_search", srch); monkeypatch.setattr(evidence_ai, "_wiki_search", wiki); monkeypatch.setattr(evidence_ai, "_ask_gemini", gem)
+    evidence_ai._cache.clear()
+    r = asyncio.run(evidence_ai.run("Islamabad is the capital of Pakistan"))
+    assert r["status"] == "ok" and r["mode"] == "wikipedia" and "Web search:" in r["detail"]
+
+def test_wikipedia_403_does_not_hide_gemini_search(monkeypatch):
+    import httpx
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "x"); monkeypatch.setattr(config, "GEMINI_USE_SEARCH", True)
+    async def srch(c, claim): return {"label": "NOT_ENOUGH_INFO", "reason": "unclear"}, SRC2
+    async def wiki(c, q):
+        req = httpx.Request("GET", "https://en.wikipedia.org/w/api.php")
+        raise httpx.HTTPStatusError("403", request=req, response=httpx.Response(403, request=req))
+    monkeypatch.setattr(evidence_ai, "_ask_gemini_search", srch); monkeypatch.setattr(evidence_ai, "_wiki_search", wiki); evidence_ai._cache.clear()
+    r = asyncio.run(evidence_ai.run("Another claim that is long enough"))
+    assert r["status"] == "ok" and r["label"] == "NOT_ENOUGH_INFO" and len(r["articles"]) == 2 and "403" in r["detail"]
