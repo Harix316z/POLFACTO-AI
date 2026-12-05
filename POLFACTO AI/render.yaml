@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: factora-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: GOOGLE_FACTCHECK_API_KEY
+        sync: false          # you type this in the Render dashboard
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: FEEDBACK_EXPORT_TOKEN
+        sync: false          # any long random text; lets only you download feedback as CSV
+      - key: ALLOWED_ORIGINS
+        sync: false          # your Vercel URL
